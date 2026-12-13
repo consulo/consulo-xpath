@@ -17,19 +17,19 @@ package org.intellij.plugins.xpathView.search;
 
 import consulo.application.progress.ProgressIndicator;
 import consulo.application.progress.ProgressManager;
-import consulo.application.util.function.Processor;
 import consulo.virtualFileSystem.VirtualFile;
-import consulo.virtualFileSystem.fileType.FileType;
 import consulo.xml.language.XmlLikeFileType;
 
-public abstract class BaseProcessor implements Processor<VirtualFile> {
+import java.util.function.Predicate;
+
+public abstract class BaseProcessor implements Predicate<VirtualFile> {
     private final ProgressIndicator myIndicator = ProgressManager.getInstance().getProgressIndicator();
 
-    public boolean process(VirtualFile t) {
+    @Override
+    public boolean test(VirtualFile t) {
         myIndicator.checkCanceled();
 
-        final FileType fileType = t.getFileType();
-        if (fileType instanceof XmlLikeFileType) {
+        if (t.getFileType() instanceof XmlLikeFileType) {
             processXmlFile(t);
         }
         return true;
