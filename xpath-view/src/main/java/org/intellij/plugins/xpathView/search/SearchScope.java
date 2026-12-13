@@ -15,7 +15,7 @@
  */
 package org.intellij.plugins.xpathView.search;
 
-import consulo.application.util.function.Processor;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.content.ContentIterator;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiManager;
@@ -27,9 +27,6 @@ import consulo.module.content.ModuleRootManager;
 import consulo.module.content.ProjectRootManager;
 import consulo.module.content.layer.OrderEnumerator;
 import consulo.project.Project;
-import consulo.util.lang.Comparing;
-import consulo.util.lang.function.Condition;
-import consulo.util.lang.function.Conditions;
 import consulo.util.xml.serializer.annotation.Attribute;
 import consulo.util.xml.serializer.annotation.Tag;
 import consulo.virtualFileSystem.LocalFileSystem;
@@ -42,237 +39,228 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.Objects;
+import java.util.function.Predicate;
 
 public final class SearchScope {
-  public enum ScopeType {
-    PROJECT,
-    MODULE,
-    DIRECTORY,
-    CUSTOM
-  }
-
-  private ScopeType myScopeType;
-  private String myModuleName;
-  private String myPath;
-  private boolean myRecursive;
-  private String myScopeName;
-
-  private consulo.content.scope.SearchScope myCustomScope;
-
-  public SearchScope() {
-    myScopeType = ScopeType.PROJECT;
-    myRecursive = true;
-  }
-
-  public SearchScope(ScopeType scopeType, String directoryName, boolean recursive, String moduleName, String scopeName) {
-    myScopeType = scopeType;
-    myPath = directoryName;
-    myRecursive = recursive;
-    myModuleName = moduleName;
-    myScopeName = scopeName;
-  }
-
-  void setCustomScope(consulo.content.scope.SearchScope customScope) {
-    myCustomScope = customScope;
-  }
-
-  @NotNull
-  public String getName() {
-    switch (getScopeType()) {
-      case PROJECT:
-        return "Project";
-      case MODULE:
-        return "Module '" + getModuleName() + "'";
-      case DIRECTORY:
-        return "Directory '" + getPath() + "'";
-      case CUSTOM:
-        return getScopeName();
+    public enum ScopeType {
+        PROJECT,
+        MODULE,
+        DIRECTORY,
+        CUSTOM
     }
-    assert false;
-    return null;
-  }
 
-  @NotNull
-  @Attribute("type")
-  public ScopeType getScopeType() {
-    return myScopeType;
-  }
+    private ScopeType myScopeType;
+    private String myModuleName;
+    private String myPath;
+    private boolean myRecursive;
+    private String myScopeName;
 
-  @SuppressWarnings("UnusedDeclaration")
-  public void setScopeType(ScopeType scopeType) {
-    myScopeType = scopeType;
-  }
+    private consulo.content.scope.SearchScope myCustomScope;
 
-  @Tag
-  public String getModuleName() {
-    return myModuleName;
-  }
-
-  @SuppressWarnings("UnusedDeclaration")
-  public void setModuleName(String moduleName) {
-    myModuleName = moduleName;
-  }
-
-  @Nullable
-  @Attribute("scope-name")
-  public String getScopeName() {
-    return myScopeName;
-  }
-
-  @SuppressWarnings("UnusedDeclaration")
-  public void setScopeName(String scopeName) {
-    myScopeName = scopeName;
-  }
-
-  @Nullable
-  @Tag
-  public String getPath() {
-    return myPath;
-  }
-
-  public void setPath(String path) {
-    myPath = path;
-  }
-
-  @Attribute
-  public boolean isRecursive() {
-    return myRecursive;
-  }
-
-  @SuppressWarnings("UnusedDeclaration")
-  public void setRecursive(boolean recursive) {
-    myRecursive = recursive;
-  }
-
-  public boolean isValid() {
-    final String dirName = getPath();
-    final String moduleName = getModuleName();
-
-    switch (getScopeType()) {
-      case MODULE:
-        return moduleName != null && !moduleName.isEmpty();
-      case DIRECTORY:
-        return dirName != null && !dirName.isEmpty() && findFile(dirName) != null;
-      case CUSTOM:
-        return myCustomScope != null;
-      case PROJECT:
-        return true;
+    public SearchScope() {
+        myScopeType = ScopeType.PROJECT;
+        myRecursive = true;
     }
-    return false;
-  }
 
-  void iterateContent(@NotNull final Project project, @NotNull Processor<? super VirtualFile> processor) {
-    switch (getScopeType()) {
-      case PROJECT:
-        //noinspection unchecked
-        ProjectRootManager.getInstance(project).getFileIndex().iterateContent(new MyFileIterator(processor, Conditions.alwaysTrue()));
-        break;
-      case MODULE:
-        final Module module = ModuleManager.getInstance(project).findModuleByName(getModuleName());
-        assert module != null;
-        ModuleRootManager.getInstance(module).getFileIndex().iterateContent(new MyFileIterator(processor, Conditions.alwaysTrue()));
-        break;
-      case DIRECTORY:
-        final String dirName = getPath();
-        assert dirName != null;
+    public SearchScope(ScopeType scopeType, String directoryName, boolean recursive, String moduleName, String scopeName) {
+        myScopeType = scopeType;
+        myPath = directoryName;
+        myRecursive = recursive;
+        myModuleName = moduleName;
+        myScopeName = scopeName;
+    }
 
-        final VirtualFile virtualFile = findFile(dirName);
-        if (virtualFile != null) {
-          iterateRecursively(virtualFile, processor, isRecursive());
+    void setCustomScope(consulo.content.scope.SearchScope customScope) {
+        myCustomScope = customScope;
+    }
+
+    @NotNull
+    public String getName() {
+        return switch (getScopeType()) {
+            case PROJECT -> "Project";
+            case MODULE -> "Module '" + getModuleName() + "'";
+            case DIRECTORY -> "Directory '" + getPath() + "'";
+            case CUSTOM -> getScopeName();
+        };
+    }
+
+    @NotNull
+    @Attribute("type")
+    public ScopeType getScopeType() {
+        return myScopeType;
+    }
+
+    @SuppressWarnings("UnusedDeclaration")
+    public void setScopeType(ScopeType scopeType) {
+        myScopeType = scopeType;
+    }
+
+    @Tag
+    public String getModuleName() {
+        return myModuleName;
+    }
+
+    @SuppressWarnings("UnusedDeclaration")
+    public void setModuleName(String moduleName) {
+        myModuleName = moduleName;
+    }
+
+    @Nullable
+    @Attribute("scope-name")
+    public String getScopeName() {
+        return myScopeName;
+    }
+
+    @SuppressWarnings("UnusedDeclaration")
+    public void setScopeName(String scopeName) {
+        myScopeName = scopeName;
+    }
+
+    @Nullable
+    @Tag
+    public String getPath() {
+        return myPath;
+    }
+
+    public void setPath(String path) {
+        myPath = path;
+    }
+
+    @Attribute
+    public boolean isRecursive() {
+        return myRecursive;
+    }
+
+    @SuppressWarnings("UnusedDeclaration")
+    public void setRecursive(boolean recursive) {
+        myRecursive = recursive;
+    }
+
+    public boolean isValid() {
+        String dirName = getPath();
+        String moduleName = getModuleName();
+
+        return switch (getScopeType()) {
+            case MODULE -> moduleName != null && !moduleName.isEmpty();
+            case DIRECTORY -> dirName != null && !dirName.isEmpty() && findFile(dirName) != null;
+            case CUSTOM -> myCustomScope != null;
+            case PROJECT -> true;
+        };
+    }
+
+    @RequiredReadAction
+    void iterateContent(@NotNull Project project, @NotNull Predicate<? super VirtualFile> processor) {
+        switch (getScopeType()) {
+            case PROJECT:
+                ProjectRootManager.getInstance(project).getFileIndex().iterateContent(new MyFileIterator(processor, file -> true));
+                break;
+            case MODULE:
+                Module module = ModuleManager.getInstance(project).findModuleByName(getModuleName());
+                assert module != null;
+                ModuleRootManager.getInstance(module).getFileIndex().iterateContent(new MyFileIterator(processor, file -> true));
+                break;
+            case DIRECTORY:
+                String dirName = getPath();
+                assert dirName != null;
+
+                VirtualFile virtualFile = findFile(dirName);
+                if (virtualFile != null) {
+                    iterateRecursively(virtualFile, processor, isRecursive());
+                }
+                break;
+            case CUSTOM:
+                assert myCustomScope != null;
+
+                ContentIterator iterator;
+                if (myCustomScope instanceof GlobalSearchScope searchScope) {
+                    iterator = new MyFileIterator(processor, searchScope::contains);
+                    if (searchScope.isSearchInLibraries()) {
+                        OrderEnumerator enumerator = OrderEnumerator.orderEntries(project).withoutModuleSourceEntries().withoutDepModules();
+                        Collection<VirtualFile> libraryFiles = new HashSet<>();
+                        Collections.addAll(libraryFiles, enumerator.getClassesRoots());
+                        Collections.addAll(libraryFiles, enumerator.getSourceRoots());
+                        for (VirtualFile file : libraryFiles) {
+                            iterateRecursively(file, iterator::processFile, true);
+                        }
+                    }
+                }
+                else {
+                    PsiManager manager = PsiManager.getInstance(project);
+                    iterator = new MyFileIterator(
+                        processor,
+                        vFile -> {
+                            PsiFile element = manager.findFile(vFile);
+                            return element != null && PsiSearchScopeUtil.isInScope(myCustomScope, element);
+                        }
+                    );
+                }
+
+                ProjectRootManager.getInstance(project).getFileIndex().iterateContent(iterator);
         }
-        break;
-      case CUSTOM:
-        assert myCustomScope != null;
-
-        final ContentIterator iterator;
-        if (myCustomScope instanceof GlobalSearchScope) {
-          final GlobalSearchScope searchScope = (GlobalSearchScope)myCustomScope;
-          iterator = new MyFileIterator(processor, virtualFile13 -> searchScope.contains(virtualFile13));
-          if (searchScope.isSearchInLibraries()) {
-            final OrderEnumerator enumerator = OrderEnumerator.orderEntries(project).withoutModuleSourceEntries().withoutDepModules();
-            final Collection<VirtualFile> libraryFiles = new HashSet<>();
-            Collections.addAll(libraryFiles, enumerator.getClassesRoots());
-            Collections.addAll(libraryFiles, enumerator.getSourceRoots());
-            final Processor<VirtualFile> adapter = virtualFile1 -> iterator.processFile(virtualFile1);
-            for (final VirtualFile file : libraryFiles) {
-              iterateRecursively(file, adapter, true);
-            }
-          }
-        }
-        else {
-          final PsiManager manager = PsiManager.getInstance(project);
-          iterator = new MyFileIterator(processor, virtualFile12 ->
-          {
-            final PsiFile element = manager.findFile(virtualFile12);
-            return element != null && PsiSearchScopeUtil.isInScope(myCustomScope, element);
-          });
-        }
-
-        ProjectRootManager.getInstance(project).getFileIndex().iterateContent(iterator);
-    }
-  }
-
-  @Override
-  public boolean equals(Object o) {
-    if (this == o) {
-      return true;
-    }
-    if (o == null || getClass() != o.getClass()) {
-      return false;
-    }
-
-    SearchScope scope = (SearchScope)o;
-    return myRecursive == scope.myRecursive &&
-      Comparing.equal(myCustomScope, scope.myCustomScope) &&
-      Comparing.equal(myModuleName, scope.myModuleName) &&
-      Comparing.equal(myPath, scope.myPath) &&
-      Comparing.equal(myScopeName, scope.myScopeName) &&
-      myScopeType == scope.myScopeType;
-  }
-
-  @Override
-  public int hashCode() {
-    int result = myScopeType != null ? myScopeType.hashCode() : 0;
-    result = 31 * result + (myModuleName != null ? myModuleName.hashCode() : 0);
-    result = 31 * result + (myPath != null ? myPath.hashCode() : 0);
-    result = 31 * result + (myRecursive ? 1 : 0);
-    result = 31 * result + (myScopeName != null ? myScopeName.hashCode() : 0);
-    result = 31 * result + (myCustomScope != null ? myCustomScope.hashCode() : 0);
-    return result;
-  }
-
-  @Nullable
-  private static VirtualFile findFile(String dirName) {
-    return LocalFileSystem.getInstance().findFileByPath(dirName.replace('\\', '/'));
-  }
-
-  private static void iterateRecursively(VirtualFile virtualFile, final Processor<? super VirtualFile> processor, boolean recursive) {
-    VirtualFileUtil.visitChildrenRecursively(virtualFile, new VirtualFileVisitor(recursive ? null : VirtualFileVisitor.ONE_LEVEL_DEEP) {
-      @Override
-      public boolean visitFile(@NotNull VirtualFile file) {
-        if (!file.isDirectory()) {
-          processor.process(file);
-        }
-        return true;
-      }
-    });
-  }
-
-  private static class MyFileIterator implements ContentIterator {
-    private final Processor<? super VirtualFile> myProcessor;
-    private final Condition<? super VirtualFile> myCondition;
-
-    MyFileIterator(Processor<? super VirtualFile> processor, Condition<? super VirtualFile> condition) {
-      myCondition = condition;
-      myProcessor = processor;
     }
 
     @Override
-    public boolean processFile(@NotNull VirtualFile fileOrDir) {
-      if (!fileOrDir.isDirectory() && myCondition.value(fileOrDir)) {
-        myProcessor.process(fileOrDir);
-      }
-      return true;
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+
+        SearchScope scope = (SearchScope) o;
+        return myRecursive == scope.myRecursive
+            && Objects.equals(myCustomScope, scope.myCustomScope)
+            && Objects.equals(myModuleName, scope.myModuleName)
+            && Objects.equals(myPath, scope.myPath)
+            && Objects.equals(myScopeName, scope.myScopeName)
+            && myScopeType == scope.myScopeType;
     }
-  }
+
+    @Override
+    public int hashCode() {
+        int result = myScopeType != null ? myScopeType.hashCode() : 0;
+        result = 31 * result + (myModuleName != null ? myModuleName.hashCode() : 0);
+        result = 31 * result + (myPath != null ? myPath.hashCode() : 0);
+        result = 31 * result + (myRecursive ? 1 : 0);
+        result = 31 * result + (myScopeName != null ? myScopeName.hashCode() : 0);
+        result = 31 * result + (myCustomScope != null ? myCustomScope.hashCode() : 0);
+        return result;
+    }
+
+    @Nullable
+    private static VirtualFile findFile(String dirName) {
+        return LocalFileSystem.getInstance().findFileByPath(dirName.replace('\\', '/'));
+    }
+
+    private static void iterateRecursively(VirtualFile virtualFile, final Predicate<? super VirtualFile> processor, boolean recursive) {
+        VirtualFileUtil.visitChildrenRecursively(virtualFile, new VirtualFileVisitor(recursive ? null : VirtualFileVisitor.ONE_LEVEL_DEEP) {
+            @Override
+            public boolean visitFile(@NotNull VirtualFile file) {
+                if (!file.isDirectory()) {
+                    processor.test(file);
+                }
+                return true;
+            }
+        });
+    }
+
+    private static class MyFileIterator implements ContentIterator {
+        private final Predicate<? super VirtualFile> myProcessor;
+        private final Predicate<? super VirtualFile> myCondition;
+
+        MyFileIterator(Predicate<? super VirtualFile> processor, Predicate<? super VirtualFile> condition) {
+            myCondition = condition;
+            myProcessor = processor;
+        }
+
+        @Override
+        public boolean processFile(@NotNull VirtualFile fileOrDir) {
+            if (!fileOrDir.isDirectory() && myCondition.test(fileOrDir)) {
+                myProcessor.test(fileOrDir);
+            }
+            return true;
+        }
+    }
 }
