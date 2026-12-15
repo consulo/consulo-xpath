@@ -15,6 +15,11 @@
  */
 package org.intellij.plugins.xpathView;
 
+import consulo.util.concurrent.coroutine.Coroutine;
+import consulo.navigation.NavigationResult;
+import consulo.navigation.NavigationRequest;
+import consulo.navigation.NavigateOptions;
+import consulo.navigation.Navigatable;
 import consulo.application.ApplicationManager;
 import consulo.application.progress.ProgressIndicator;
 import consulo.application.progress.ProgressManager;
@@ -486,18 +491,15 @@ public class XPathEvalAction extends XPathAction {
         }
 
         @Override
-        public void navigate(boolean requestFocus) {
+        public Coroutine<NavigationRequest, NavigationResult> navigateAsync() {
+            return Navigatable.noNavigation();
         }
 
         @Override
-        public boolean canNavigate() {
-            return false;
+        public NavigateOptions calcNavigateOptions() {
+            return NavigateOptions.NONE;
         }
 
-        @Override
-        public boolean canNavigateToSource() {
-            return false;
-        }
     }
 
     private static class MyUsageSearcher implements UsageSearcher {
