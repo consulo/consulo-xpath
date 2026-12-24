@@ -18,12 +18,15 @@ package org.intellij.lang.xpath.validation;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.access.RequiredWriteAction;
 import consulo.codeEditor.Editor;
+import consulo.language.editor.inspection.FileModifier;
 import consulo.language.editor.intention.SyntheticIntentionAction;
 import consulo.language.psi.PsiFile;
+import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import org.intellij.lang.xpath.psi.XPathExpression;
 import org.intellij.lang.xpath.psi.impl.XPathChangeUtil;
 
@@ -63,5 +66,11 @@ class ExpressionReplacementFix implements SyntheticIntentionAction {
     @Override
     public boolean startInWriteAction() {
         return true;
+    }
+
+    @Nullable
+    @Override
+    public FileModifier getFileModifierForPreview(@Nonnull PsiFile target) {
+        return new ExpressionReplacementFix(myReplacement, myDisplay, PsiTreeUtil.findSameElementInCopy(myExpr, target));
     }
 }

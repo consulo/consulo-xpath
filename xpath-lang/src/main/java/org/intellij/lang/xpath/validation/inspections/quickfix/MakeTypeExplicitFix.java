@@ -31,6 +31,7 @@ import org.intellij.lang.xpath.validation.ExpectedTypeUtil;
  * @since 2006-04-10
  */
 public class MakeTypeExplicitFix extends ReplaceElementFix<XPathExpression> {
+    @SafeFieldForPreview
     private final XPathType myType;
 
     public MakeTypeExplicitFix(XPathExpression expression, XPathType type) {
