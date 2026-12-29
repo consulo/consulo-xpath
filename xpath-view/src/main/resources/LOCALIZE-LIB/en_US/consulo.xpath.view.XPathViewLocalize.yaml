@@ -1,0 +1,18 @@
+configuration.add.error.stripe:
+    text: Add error stripe markers for each result
+configuration.display.name:
+    text: XPath
+configuration.highlight.start.tag.only:
+    text: Highlight only start tag instead of whole tag content
+configuration.scroll.to.first:
+    text: Scroll first hit into visible area
+configuration.show.in.main.menu:
+    text: Show actions in Main Menu
+configuration.show.in.main.menu.tooltip:
+    text: Uncheck to remove XPath-related actions from the main menu
+configuration.show.in.toolbar:
+    text: Show actions in Toolbar
+configuration.show.in.toolbar.tooltip:
+    text: Uncheck to remove XPath-related actions from the toolbar
+configuration.use.context.at.cursor:
+    text: Use node at cursor as context node

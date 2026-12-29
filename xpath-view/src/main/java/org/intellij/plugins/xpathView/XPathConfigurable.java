@@ -17,73 +17,77 @@ package org.intellij.plugins.xpathView;
 
 import consulo.annotation.component.ExtensionImpl;
 import consulo.configurable.ApplicationConfigurable;
-import consulo.configurable.ConfigurationException;
-import consulo.configurable.SearchableConfigurable;
+import consulo.configurable.SimpleConfigurableByProperties;
+import consulo.configurable.StandardConfigurableIds;
 import consulo.disposer.Disposable;
 import consulo.localize.LocalizeValue;
+import consulo.ui.CheckBox;
 import consulo.ui.Component;
 import consulo.ui.annotation.RequiredUIAccess;
-import consulo.ui.ex.awtUnsafe.TargetAWT;
+import consulo.ui.layout.VerticalLayout;
 import consulo.xpath.view.XPathViewConfig;
-import org.intellij.plugins.xpathView.ui.ConfigUI;
-
-import jakarta.annotation.Nonnull;
-import jakarta.annotation.Nullable;
-import javax.swing.*;
+import consulo.xpath.view.localize.XPathViewLocalize;
+import jakarta.inject.Inject;
+import jakarta.inject.Provider;
+import org.jspecify.annotations.Nullable;
 
 @ExtensionImpl
-public class XPathConfigurable implements SearchableConfigurable, ApplicationConfigurable {
-  private ConfigUI configUI;
+public class XPathConfigurable extends SimpleConfigurableByProperties implements ApplicationConfigurable {
+    private final Provider<XPathViewConfig> myConfig;
 
-  @Nonnull
-  public LocalizeValue getDisplayName() {
-    return LocalizeValue.localizeTODO("XPath");
-  }
-
-  @Nullable
-  public String getHelpTopic() {
-    return "xpath.settings";
-  }
-
-  @Nonnull
-  public String getId() {
-    return "xpath.settings";
-  }
-
-  @Nullable
-  @Override
-  public String getParentId() {
-    return "editor";
-  }
-
-  @RequiredUIAccess
-  public Component createUIComponent(Disposable parentDisposable) {
-    configUI = new ConfigUI(XPathViewConfig.getInstance().getState());
-
-    return TargetAWT.wrap(configUI);
-  }
-
-  @RequiredUIAccess
-  public boolean isModified() {
-    return configUI != null && !configUI.getConfig().equals(XPathViewConfig.getInstance().getState());
-  }
-
-  @RequiredUIAccess
-  public void apply() throws ConfigurationException {
-    if (configUI != null) {
-      XPathViewConfig.getInstance().loadState(configUI.getConfig());
+    @Inject
+    public XPathConfigurable(Provider<XPathViewConfig> config) {
+        myConfig = config;
     }
-  }
 
-  @RequiredUIAccess
-  public void reset() {
-    if (configUI != null) {
-      configUI.setConfig(XPathViewConfig.getInstance().getState());
+    @Override
+    public String getId() {
+        return "xpath.settings";
     }
-  }
 
-  @RequiredUIAccess
-  public void disposeUIResources() {
-    configUI = null;
-  }
+    @Override
+    public @Nullable String getParentId() {
+        return StandardConfigurableIds.EDITOR_GROUP;
+    }
+
+    @Override
+    public LocalizeValue getDisplayName() {
+        return XPathViewLocalize.configurationDisplayName();
+    }
+
+    @Override
+    @RequiredUIAccess
+    protected Component createLayout(PropertyBuilder propertyBuilder, Disposable uiDisposable) {
+        Config config = myConfig.get().getState();
+
+        VerticalLayout layout = VerticalLayout.create();
+
+        CheckBox scrollToFirst = CheckBox.create(XPathViewLocalize.configurationScrollToFirst());
+        propertyBuilder.add(scrollToFirst, config::isScrollToFirst, config::setScrollToFirst);
+        layout.add(scrollToFirst);
+
+        CheckBox useContextAtCursor = CheckBox.create(XPathViewLocalize.configurationUseContextAtCursor());
+        propertyBuilder.add(useContextAtCursor, config::isUseContextAtCursor, config::setUseContextAtCursor);
+        layout.add(useContextAtCursor);
+
+        CheckBox highlightStartTagOnly = CheckBox.create(XPathViewLocalize.configurationHighlightStartTagOnly());
+        propertyBuilder.add(highlightStartTagOnly, config::isHighlightStartTagOnly, config::setHighlightStartTagOnly);
+        layout.add(highlightStartTagOnly);
+
+        CheckBox addErrorStripe = CheckBox.create(XPathViewLocalize.configurationAddErrorStripe());
+        propertyBuilder.add(addErrorStripe, config::isAddErrorStripe, config::setAddErrorStripe);
+        layout.add(addErrorStripe);
+
+        CheckBox showInToolbar = CheckBox.create(XPathViewLocalize.configurationShowInToolbar());
+        showInToolbar.setToolTipText(XPathViewLocalize.configurationShowInToolbarTooltip());
+        propertyBuilder.add(showInToolbar, () -> config.SHOW_IN_TOOLBAR, value -> config.SHOW_IN_TOOLBAR = value);
+        layout.add(showInToolbar);
+
+        CheckBox showInMainMenu = CheckBox.create(XPathViewLocalize.configurationShowInMainMenu());
+        showInMainMenu.setToolTipText(XPathViewLocalize.configurationShowInMainMenuTooltip());
+        propertyBuilder.add(showInMainMenu, () -> config.SHOW_IN_MAIN_MENU, value -> config.SHOW_IN_MAIN_MENU = value);
+        layout.add(showInMainMenu);
+
+        return layout;
+    }
 }
