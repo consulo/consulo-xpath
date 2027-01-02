@@ -17,12 +17,11 @@ package org.intellij.lang.xpath.validation;
 
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.access.RequiredWriteAction;
-import consulo.codeEditor.Editor;
 import consulo.language.editor.inspection.FileModifier;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import jakarta.annotation.Nonnull;
@@ -30,7 +29,7 @@ import jakarta.annotation.Nullable;
 import org.intellij.lang.xpath.psi.XPathExpression;
 import org.intellij.lang.xpath.psi.impl.XPathChangeUtil;
 
-class ExpressionReplacementFix implements SyntheticIntentionAction {
+class ExpressionReplacementFix implements LocalQuickFix {
     private final String myReplacement;
     private final String myDisplay;
     private final XPathExpression myExpr;
@@ -47,19 +46,19 @@ class ExpressionReplacementFix implements SyntheticIntentionAction {
 
     @Nonnull
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         return LocalizeValue.localizeTODO("Replace with '" + myDisplay + "'");
     }
 
     @Override
     @RequiredReadAction
-    public boolean isAvailable(@Nonnull Project project, Editor editor, PsiFile file) {
+    public boolean isAvailable(ProblemDescriptor descriptor) {
         return myExpr.isValid();
     }
 
     @Override
     @RequiredWriteAction
-    public void invoke(@Nonnull Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
         myExpr.replace(XPathChangeUtil.createExpression(myExpr, myReplacement));
     }
 

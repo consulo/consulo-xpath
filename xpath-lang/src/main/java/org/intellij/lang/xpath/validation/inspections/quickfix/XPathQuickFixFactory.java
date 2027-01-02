@@ -22,9 +22,8 @@
  */
 package org.intellij.lang.xpath.validation.inspections.quickfix;
 
-import consulo.codeEditor.Editor;
 import consulo.language.editor.FileModificationService;
-import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
+import consulo.language.editor.inspection.LocalQuickFixOnPsiElement;
 import consulo.language.editor.intention.SuppressIntentionAction;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
@@ -35,8 +34,6 @@ import org.intellij.lang.xpath.psi.XPathExpression;
 import org.intellij.lang.xpath.psi.XPathNodeTest;
 import org.intellij.lang.xpath.psi.XPathType;
 import org.intellij.lang.xpath.validation.inspections.XPathInspection;
-
-import jakarta.annotation.Nonnull;
 
 public interface XPathQuickFixFactory {
   Fix<XPathExpression>[] createImplicitTypeConversionFixes(XPathExpression expression, XPathType type, boolean explicit);
@@ -49,7 +46,7 @@ public interface XPathQuickFixFactory {
 
   boolean isSuppressedFor(PsiElement element, XPathInspection inspection);
 
-  abstract class Fix<E extends PsiElement> extends LocalQuickFixAndIntentionActionOnPsiElement {
+  abstract class Fix<E extends PsiElement> extends LocalQuickFixOnPsiElement {
     protected Fix(E element) {
       super(element);
     }
@@ -59,18 +56,17 @@ public interface XPathQuickFixFactory {
     }
 
     @Override
-    public boolean isAvailable(@Nonnull Project project,
-                               @Nonnull PsiFile file,
-                               @Nonnull PsiElement startElement,
-                               @Nonnull PsiElement endElement) {
+    public boolean isAvailable(Project project,
+                               PsiFile file,
+                               PsiElement startElement,
+                               PsiElement endElement) {
       return startElement.isValid() && startElement.getParent().isValid();
     }
 
     @Override
-    public void invoke(@Nonnull Project project,
-                       @Nonnull PsiFile file,
-                       Editor editor, @Nonnull PsiElement startElement,
-                       @Nonnull PsiElement endElement) {
+    public void invoke(Project project,
+                       PsiFile file, PsiElement startElement,
+                       PsiElement endElement) {
       if (!FileModificationService.getInstance().prepareFileForWrite(file)) {
         return;
       }

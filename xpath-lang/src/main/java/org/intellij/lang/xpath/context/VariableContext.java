@@ -15,14 +15,13 @@
  */
 package org.intellij.lang.xpath.context;
 
-import consulo.language.editor.intention.IntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.psi.PsiElement;
+import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import org.intellij.lang.xpath.psi.XPathElement;
 import org.intellij.lang.xpath.psi.XPathVariable;
 import org.intellij.lang.xpath.psi.XPathVariableReference;
-
-import jakarta.annotation.Nonnull;
-import jakarta.annotation.Nullable;
 
 public interface VariableContext<VarType> {
   @Nonnull
@@ -34,7 +33,7 @@ public interface VariableContext<VarType> {
   XPathVariable resolve(XPathVariableReference reference);
 
   @Nonnull
-  IntentionAction[] getUnresolvedVariableFixes(XPathVariableReference reference);
+  LocalQuickFix[] getUnresolvedVariableFixes(XPathVariableReference reference);
 
   boolean isReferenceTo(PsiElement element, XPathVariableReference reference);
 }

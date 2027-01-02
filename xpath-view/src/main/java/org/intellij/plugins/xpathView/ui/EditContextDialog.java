@@ -18,7 +18,7 @@ package org.intellij.plugins.xpathView.ui;
 import consulo.dataContext.DataContext;
 import consulo.dataContext.DataManager;
 import consulo.language.editor.CommonDataKeys;
-import consulo.language.editor.intention.IntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.file.LanguageFileType;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiReference;
@@ -30,6 +30,8 @@ import consulo.util.collection.BidirectionalMap;
 import consulo.util.lang.Pair;
 import consulo.xml.javaee.ExternalResourceManager;
 import consulo.xml.language.psi.XmlElement;
+import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import org.intellij.lang.xpath.XPathFileType;
 import org.intellij.lang.xpath.context.*;
 import org.intellij.lang.xpath.psi.XPathElement;
@@ -37,16 +39,14 @@ import org.intellij.plugins.xpathView.util.MyPsiUtil;
 import org.intellij.plugins.xpathView.util.Namespace;
 import org.intellij.plugins.xpathView.util.Variable;
 
-import jakarta.annotation.Nonnull;
-import jakarta.annotation.Nullable;
+import java.awt.*;
+import java.util.*;
+import java.util.List;
 import javax.swing.*;
 import javax.swing.table.AbstractTableModel;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.TableCellEditor;
 import javax.xml.namespace.QName;
-import java.awt.*;
-import java.util.List;
-import java.util.*;
 
 import static org.intellij.plugins.xpathView.util.Copyable.Util.copy;
 
@@ -433,8 +433,8 @@ public class EditContextDialog extends DialogWrapper {
       return null;
     }
 
-    public IntentionAction[] getUnresolvedNamespaceFixes(PsiReference reference, String localName) {
-      return IntentionAction.EMPTY_ARRAY;
+    public LocalQuickFix[] getUnresolvedNamespaceFixes(PsiReference reference, String localName) {
+      return LocalQuickFix.EMPTY_ARRAY;
     }
 
     @Override

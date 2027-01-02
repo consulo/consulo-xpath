@@ -1,11 +1,10 @@
 package org.intellij.lang.xpath.context;
 
-import consulo.language.editor.intention.IntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.psi.PsiElement;
+import jakarta.annotation.Nonnull;
 import org.intellij.lang.xpath.psi.XPathVariable;
 import org.intellij.lang.xpath.psi.XPathVariableReference;
-
-import jakarta.annotation.Nonnull;
 
 /*
  * Created by IntelliJ IDEA.
@@ -23,8 +22,8 @@ public abstract class SimpleVariableContext implements VariableContext<String> {
   }
 
   @Nonnull
-  public IntentionAction[] getUnresolvedVariableFixes(XPathVariableReference reference) {
-    return IntentionAction.EMPTY_ARRAY;
+  public LocalQuickFix[] getUnresolvedVariableFixes(XPathVariableReference reference) {
+    return LocalQuickFix.EMPTY_ARRAY;
   }
 
   public boolean isReferenceTo(PsiElement element, XPathVariableReference reference) {

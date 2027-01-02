@@ -23,14 +23,16 @@ import consulo.language.editor.PsiEquivalenceUtil;
 import consulo.language.editor.annotation.Annotation;
 import consulo.language.editor.annotation.AnnotationHolder;
 import consulo.language.editor.annotation.Annotator;
+import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.inspection.ProblemHighlightType;
 import consulo.language.editor.inspection.ProblemsHolder;
-import consulo.language.editor.intention.IntentionAction;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiReference;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.localize.LocalizeValue;
 import consulo.xpath.psi.XPathReferenceWithValidation;
+import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import org.intellij.lang.xpath.XPath2TokenTypes;
 import org.intellij.lang.xpath.XPathElementType;
 import org.intellij.lang.xpath.XPathTokenTypes;
@@ -45,12 +47,10 @@ import org.intellij.lang.xpath.psi.impl.PrefixedNameImpl;
 import org.intellij.lang.xpath.psi.impl.XPathChangeUtil;
 import org.intellij.lang.xpath.psi.impl.XPathNumberImpl;
 
-import jakarta.annotation.Nonnull;
-import jakarta.annotation.Nullable;
-import javax.xml.namespace.QName;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
+import javax.xml.namespace.QName;
 
 public final class XPathAnnotator extends XPath2ElementVisitor implements Annotator {
 
@@ -288,8 +288,8 @@ public final class XPathAnnotator extends XPath2ElementVisitor implements Annota
       ann.setHighlightType(ProblemHighlightType.LIKE_UNKNOWN_SYMBOL);
       final VariableContext variableContext = ContextProvider.getContextProvider(reference).getVariableContext();
       if (variableContext != null) {
-        final IntentionAction[] fixes = variableContext.getUnresolvedVariableFixes(reference);
-        for (IntentionAction fix : fixes) {
+        final LocalQuickFix[] fixes = variableContext.getUnresolvedVariableFixes(reference);
+        for (LocalQuickFix fix : fixes) {
           ann.registerFix(fix);
         }
       }
@@ -529,8 +529,8 @@ public final class XPathAnnotator extends XPath2ElementVisitor implements Annota
           final NamespaceContext namespaceContext = myProvider.getNamespaceContext();
           final PrefixedName qName = element.getQName();
           if (namespaceContext != null && qName != null) {
-            final IntentionAction[] fixes = namespaceContext.getUnresolvedNamespaceFixes(reference, qName.getLocalName());
-            for (IntentionAction fix : fixes) {
+            final LocalQuickFix[] fixes = namespaceContext.getUnresolvedNamespaceFixes(reference, qName.getLocalName());
+            for (LocalQuickFix fix : fixes) {
               a.registerFix(fix);
             }
           }

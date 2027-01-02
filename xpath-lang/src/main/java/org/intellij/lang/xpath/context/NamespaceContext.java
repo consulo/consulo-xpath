@@ -15,13 +15,13 @@
  */
 package org.intellij.lang.xpath.context;
 
-import consulo.language.editor.intention.IntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiReference;
-
 import consulo.xml.language.psi.XmlElement;
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
+
 import java.util.Collection;
 
 public interface NamespaceContext {
@@ -40,7 +40,7 @@ public interface NamespaceContext {
   @Nullable
   PsiElement resolve(String prefix, XmlElement context);
 
-  IntentionAction[] getUnresolvedNamespaceFixes(PsiReference reference, String localName);
+  LocalQuickFix[] getUnresolvedNamespaceFixes(PsiReference reference, String localName);
 
   @Nullable
   String getDefaultNamespace(XmlElement context);

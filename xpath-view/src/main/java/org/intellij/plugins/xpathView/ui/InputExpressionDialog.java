@@ -22,10 +22,10 @@ import consulo.document.Document;
 import consulo.document.event.DocumentAdapter;
 import consulo.document.event.DocumentEvent;
 import consulo.language.editor.DaemonCodeAnalyzer;
-import consulo.language.editor.intention.IntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.ui.awt.EditorTextField;
 import consulo.language.psi.*;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.ui.annotation.RequiredUIAccess;
@@ -55,14 +55,14 @@ import org.intellij.plugins.xpathView.util.Namespace;
 import org.intellij.plugins.xpathView.util.NamespaceCollector;
 import org.intellij.plugins.xpathView.util.Variable;
 
+import java.awt.*;
+import java.util.*;
+import java.util.List;
 import javax.swing.*;
 import javax.swing.event.ListDataEvent;
 import javax.swing.event.ListDataListener;
 import javax.swing.plaf.basic.BasicComboBoxEditor;
 import javax.xml.namespace.QName;
-import java.awt.*;
-import java.util.List;
-import java.util.*;
 
 public abstract class InputExpressionDialog<FormType extends InputForm> extends ModeSwitchableDialog {
     protected final Project myProject;
@@ -577,8 +577,8 @@ public abstract class InputExpressionDialog<FormType extends InputForm> extends 
         }
 
         @Override
-        public IntentionAction[] getUnresolvedNamespaceFixes(PsiReference reference, String localName) {
-            return new IntentionAction[]{new MyRegisterPrefixAction(reference)};
+        public LocalQuickFix[] getUnresolvedNamespaceFixes(PsiReference reference, String localName) {
+            return new LocalQuickFix[]{new MyRegisterPrefixAction(reference)};
         }
 
         @Override
@@ -587,7 +587,7 @@ public abstract class InputExpressionDialog<FormType extends InputForm> extends 
         }
     }
 
-    private class MyRegisterPrefixAction implements IntentionAction {
+    private class MyRegisterPrefixAction implements LocalQuickFix {
         private final PsiReference myReference;
 
         public MyRegisterPrefixAction(PsiReference reference) {
@@ -596,19 +596,19 @@ public abstract class InputExpressionDialog<FormType extends InputForm> extends 
 
         @Nonnull
         @Override
-        public LocalizeValue getText() {
+        public LocalizeValue getName() {
             return LocalizeValue.localizeTODO("Register Namespace Prefix");
         }
 
         @Override
         @RequiredReadAction
-        public boolean isAvailable(@Nonnull Project project, Editor editor, PsiFile file) {
+        public boolean isAvailable(ProblemDescriptor descriptor) {
             return myReference instanceof PrefixReference prefixRef && myReference.getElement().isValid() && prefixRef.isUnresolved();
         }
 
         @Override
         @RequiredUIAccess
-        public void invoke(@Nonnull Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+        public void applyFix(Project project, ProblemDescriptor descriptor) {
             Set<String> prefix = Collections.singleton(myReference.getCanonicalText());
 
             Map<String, String> myMap = myContextProvider.getNamespaceContext().myMap;
